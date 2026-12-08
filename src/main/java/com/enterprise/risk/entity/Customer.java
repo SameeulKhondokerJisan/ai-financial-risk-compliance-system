@@ -1,22 +1,25 @@
 package com.enterprise.risk.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
 @Entity
 @Data
 public class Customer {
 
-@Id
-@GeneratedValue(strategy = GenerationType.IDENTITY)
-private Long id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-private String name;
+    @NotBlank
+    private String name;
 
-private String email;
+    @Email
+    private String email;
 
-private String country;
+    private String country;
 
-private String riskLevel;
-
+    private String riskLevel;
 }

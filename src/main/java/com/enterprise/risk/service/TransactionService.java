@@ -4,6 +4,8 @@ import com.enterprise.risk.entity.Transaction;
 import com.enterprise.risk.repository.TransactionRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -11,17 +13,23 @@ import java.util.List;
 @RequiredArgsConstructor
 public class TransactionService {
 
-private final TransactionRepository repository;
+    private final TransactionRepository repository;
+    private final FraudDetectionService fraudService;
 
-public Transaction createTransaction(Transaction transaction){
+    /** Saves the transaction, runs the fraud check and marks it FLAGGED when an alert was raised. */
+    @Transactional
+    public Transaction createTransaction(Transaction transaction) {
+        transaction.setTimestamp(LocalDateTime.now());
+        Transaction saved = repository.save(transaction);
+        if (fraudService.detectFraud(saved)) {
+            saved.setStatus("FLAGGED");
+        } else if (saved.getStatus() == null || saved.getStatus().isBlank()) {
+            saved.setStatus("COMPLETED");
+        }
+        return repository.save(saved);
+    }
 
-transaction.setTimestamp(LocalDateTime.now());
-
-return repository.save(transaction);
-}
-
-public List<Transaction> getAllTransactions(){
-return repository.findAll();
-}
-
+    public List<Transaction> getAllTransactions() {
+        return repository.findAll();
+    }
 }

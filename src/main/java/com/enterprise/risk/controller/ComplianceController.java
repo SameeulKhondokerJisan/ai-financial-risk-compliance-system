@@ -1,8 +1,10 @@
 package com.enterprise.risk.controller;
 
 import com.enterprise.risk.entity.ComplianceReport;
+import com.enterprise.risk.exception.InvalidRequestException;
 import com.enterprise.risk.service.ComplianceService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -10,11 +12,15 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class ComplianceController {
 
-private final ComplianceService service;
+    private final ComplianceService service;
 
-@PostMapping("/report")
-public ComplianceReport generate(@RequestBody String details){
-return service.generateReport(details);
-}
-
+    /** Stores an AML report; the request body is the report text. */
+    @PostMapping("/report")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ComplianceReport generate(@RequestBody String details) {
+        if (details == null || details.isBlank()) {
+            throw new InvalidRequestException("Report details must not be empty");
+        }
+        return service.generateReport(details);
+    }
 }

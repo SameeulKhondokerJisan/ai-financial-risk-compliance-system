@@ -91,4 +91,37 @@ class RiskApiTests {
                 .andExpect(jsonPath("$.reportType").value("AML REPORT"))
                 .andExpect(jsonPath("$.details").value("Monthly AML review"));
     }
+
+    @Test
+    void riskAnalysisRejectsOverPreciseAndHugeAmounts() throws Exception {
+        mvc.perform(get("/risk/analyze/10000.001")).andExpect(status().isBadRequest());
+        // 1E400 would expand to 401 digits; a larger exponent could exhaust memory.
+        mvc.perform(get("/risk/analyze/1E400")).andExpect(status().isBadRequest());
+        mvc.perform(get("/risk/analyze/10000.00")).andExpect(status().isOk());
+    }
+
+    @Test
+    void transactionAmountsFinerThanACentAreRejectedWithoutAnAlert() throws Exception {
+        postTransaction("10000.001")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.amount").exists());
+    }
+
+    @Test
+    void createRequestsCannotOverwriteAnExistingTransaction() throws Exception {
+        int id = idOf(postTransaction("120.00").andExpect(status().isCreated()));
+        ResultActions second = mvc.perform(post("/transactions").contentType(MediaType.APPLICATION_JSON).content("""
+                {"id": %d, "customerId": 2, "amount": 99999, "transactionType": "TRANSFER"}
+                """.formatted(id))).andExpect(status().isCreated());
+        org.assertj.core.api.Assertions.assertThat(idOf(second)).isNotEqualTo(id);
+        mvc.perform(get("/transactions"))
+                .andExpect(jsonPath("$[?(@.id == %d)].amount".formatted(id), hasItem(120.0)));
+    }
+
+    @Test
+    void overlongComplianceReportIsRejected() throws Exception {
+        mvc.perform(post("/compliance/report").contentType(MediaType.TEXT_PLAIN).content("x".repeat(256)))
+                .andExpect(status().isBadRequest());
+    }
 }
+

@@ -19,6 +19,8 @@ public class TransactionService {
     /** Saves the transaction, runs the fraud check and marks it FLAGGED when an alert was raised. */
     @Transactional
     public Transaction createTransaction(Transaction transaction) {
+        // An id in the request body would make save() overwrite that transaction.
+        transaction.setId(null);
         transaction.setTimestamp(LocalDateTime.now());
         Transaction saved = repository.save(transaction);
         if (fraudService.detectFraud(saved)) {

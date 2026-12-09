@@ -21,6 +21,9 @@ public class ComplianceController {
         if (details == null || details.isBlank()) {
             throw new InvalidRequestException("Report details must not be empty");
         }
+        if (details.length() > 255) {
+            throw new InvalidRequestException("Report details must be at most 255 characters");
+        }
         return service.generateReport(details);
     }
 }

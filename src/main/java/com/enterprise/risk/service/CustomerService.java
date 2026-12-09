@@ -14,6 +14,7 @@ public class CustomerService {
 private final CustomerRepository repository;
 
 public Customer createCustomer(Customer customer){
+customer.setId(null);
 return repository.save(customer);
 }
 

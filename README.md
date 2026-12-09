@@ -24,12 +24,12 @@ Example transaction:
 {"customerId": 1, "amount": 15000, "transactionType": "TRANSFER"}
 ```
 
-Invalid input (a missing customer id or type, an amount below 0.01) returns 400 with the field errors in the RFC 9457 problem format.
+Invalid input (a missing customer id or type, an amount below 0.01, with more than two decimal places or larger than the `DECIMAL(19,2)` column, an over-long text field) returns 400 with the field errors in the RFC 9457 problem format. `GET /risk/analyze/{amount}` applies the same amount rules. An `id` sent when creating a customer or transaction is ignored, so it cannot overwrite an existing record. Compliance report text is limited to 255 characters, the size of its column.
 
 ### Current limits
 
 - Fraud detection and the built-in risk score are one rule (an amount threshold), not a trained model.
-- No Python scoring script is included; `ai/predict.py` is an optional hook. The call has a 5-second timeout and falls back to the rule when the script is missing or fails.
+- No Python scoring script is included; `ai/predict.py` is an optional hook. The call has a 5-second timeout and falls back to the rule when the script is missing or fails; the script's stderr is discarded, so warnings are never read as the risk level.
 - `RiskProfile` and `AuditLog` entities and repositories exist, but no endpoint writes to them yet.
 - No authentication.
 
@@ -62,7 +62,7 @@ The API runs at `http://localhost:8080`. Swagger UI is at `http://localhost:8080
 ./mvnw verify
 ```
 
-The tests use an in-memory H2 database, so they need no MySQL server. They cover fraud flagging above the threshold, ordinary transactions, invalid input, the risk rule and compliance reports.
+The tests use an in-memory H2 database, so they need no MySQL server. They cover fraud flagging above the threshold, ordinary transactions, invalid, over-precise and huge amounts, ids in create requests, the risk rule, a stand-in scoring script that writes to stderr, and compliance reports.
 
 ## Project structure
 

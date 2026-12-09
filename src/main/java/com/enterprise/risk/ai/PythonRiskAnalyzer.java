@@ -30,7 +30,8 @@ public class PythonRiskAnalyzer {
         Process process = null;
         try {
             process = new ProcessBuilder("python3", SCRIPT.toString(), amount.toPlainString())
-                    .redirectErrorStream(true)
+                    // Warnings on stderr must not be read as the risk level.
+                    .redirectError(ProcessBuilder.Redirect.DISCARD)
                     .start();
             if (!process.waitFor(TIMEOUT_SECONDS, TimeUnit.SECONDS) || process.exitValue() != 0) {
                 return Optional.empty();

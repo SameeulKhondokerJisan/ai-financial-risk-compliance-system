@@ -2,7 +2,9 @@ package com.enterprise.risk.controller;
 
 import com.enterprise.risk.entity.Customer;
 import com.enterprise.risk.service.CustomerService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -12,16 +14,16 @@ import java.util.List;
 @RequiredArgsConstructor
 public class CustomerController {
 
-private final CustomerService service;
+    private final CustomerService service;
 
-@PostMapping
-public Customer create(@RequestBody Customer c){
-return service.createCustomer(c);
-}
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public Customer create(@Valid @RequestBody Customer c) {
+        return service.createCustomer(c);
+    }
 
-@GetMapping
-public List<Customer> all(){
-return service.getAllCustomers();
-}
-
+    @GetMapping
+    public List<Customer> all() {
+        return service.getAllCustomers();
+    }
 }

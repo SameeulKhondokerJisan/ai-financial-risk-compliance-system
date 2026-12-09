@@ -12,26 +12,19 @@ import java.time.LocalDateTime;
 @RequiredArgsConstructor
 public class FraudDetectionService {
 
-private final FraudAlertRepository repository;
+    private final FraudAlertRepository repository;
 
-public boolean detectFraud(Transaction tx){
-
-if(tx.getAmount() > 10000){
-
-FraudAlert alert = new FraudAlert();
-
-alert.setTransactionId(tx.getId());
-alert.setAlertType("High Value Transaction");
-alert.setSeverity("HIGH");
-alert.setCreatedAt(LocalDateTime.now());
-
-repository.save(alert);
-
-return true;
-}
-
-return false;
-
-}
-
+    /** Raises a HIGH alert for a transaction above the high-value threshold; returns whether it did. */
+    public boolean detectFraud(Transaction tx) {
+        if (tx.getAmount().compareTo(RiskAnalysisService.HIGH_VALUE_THRESHOLD) > 0) {
+            FraudAlert alert = new FraudAlert();
+            alert.setTransactionId(tx.getId());
+            alert.setAlertType("High Value Transaction");
+            alert.setSeverity("HIGH");
+            alert.setCreatedAt(LocalDateTime.now());
+            repository.save(alert);
+            return true;
+        }
+        return false;
+    }
 }

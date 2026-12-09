@@ -2,8 +2,9 @@ package com.enterprise.risk.controller;
 
 import com.enterprise.risk.entity.Transaction;
 import com.enterprise.risk.service.TransactionService;
-import com.enterprise.risk.service.FraudDetectionService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -13,23 +14,17 @@ import java.util.List;
 @RequiredArgsConstructor
 public class TransactionController {
 
-private final TransactionService service;
-private final FraudDetectionService fraudService;
+    private final TransactionService service;
 
-@PostMapping
-public Transaction create(@RequestBody Transaction t){
+    /** Records a transaction; one above the high-value threshold raises a fraud alert and is FLAGGED. */
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public Transaction create(@Valid @RequestBody Transaction t) {
+        return service.createTransaction(t);
+    }
 
-Transaction saved=service.createTransaction(t);
-
-fraudService.detectFraud(saved);
-
-return saved;
-
-}
-
-@GetMapping
-public List<Transaction> all(){
-return service.getAllTransactions();
-}
-
+    @GetMapping
+    public List<Transaction> all() {
+        return service.getAllTransactions();
+    }
 }
